@@ -116,7 +116,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text('BluetoothPrintPlus'),
+          title: const Text('Bluetooth Test'),
         ),
         body: SafeArea(
             child: BluetoothPrintPlus.isBlueOn
@@ -167,7 +167,7 @@ class _HomePageState extends State<HomePage> {
   Widget buildBlueOffWidget() {
     return Center(
         child: Text(
-          "Bluetooth is turned off\nPlease turn on Bluetooth...",
+          "Bluetooth kapalı\nLütfen cihazın Bluetooth unu açınız",
           style: TextStyle(
               fontWeight: FontWeight.w700, fontSize: 16, color: Colors.red),
           textAlign: TextAlign.center,

@@ -1,120 +1,64 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:bluetooth_print_plus/bluetooth_print_plus.dart';
-
-/// CommandTool
 class CommandTool {
-  static final tscCommand = TscCommand();
-  static final cpclCommand = CpclCommand();
-  static final escCommand = EscCommand();
-
-  /// tscSelfTestCmd
-  static Future<Uint8List?> tscSelfTestCmd() async {
-    await tscCommand.cleanCommand();
-    await tscCommand.selfTest();
-    final cmd = await tscCommand.getCommand();
-    return cmd;
-  }
-
-  /// tscImageCmd
-  static Future<Uint8List?> tscImageCmd(Uint8List image) async {
-    await tscCommand.cleanCommand();
-    await tscCommand.size(width: 72, height: 72);
-    await tscCommand.cls(); // most after size
-    await tscCommand.image(image: image, x: 0, y: 0);
-    await tscCommand.print(1);
-    final cmd = await tscCommand.getCommand();
-    return cmd;
-  }
-
-  /// tscTemplateCmd
-  static Future<Uint8List?> tscTemplateCmd() async {
-    await tscCommand.cleanCommand();
-    await tscCommand.size(width: 76, height: 130);
-    await tscCommand.cls(); // most after size
-    await tscCommand.speed(8);
-    await tscCommand.density(8);
-    await tscCommand.text(
-      content: "莫听穿林打叶声，何妨吟啸且徐行。",
-      x: 10,
-      y: 10,
-    );
-    await tscCommand.text(
-        content: "竹杖芒鞋轻胜马，谁怕？", x: 10, y: 60, xMulti: 2, yMulti: 2);
-    await tscCommand.text(
-        content: "一蓑烟雨任平生。", x: 10, y: 170, xMulti: 3, yMulti: 3);
-    await tscCommand.qrCode(
-      // content: "料峭春风吹酒醒，微冷，山头斜照却相迎。",
-        content: "28938928",
-        x: 50,
-        y: 350,
-        cellWidth: 3);
-    await tscCommand.qrCode(
-      // content: "回首向来萧瑟处，归去，也无风雨也无晴。",
-      content: "28938928",
-      x: 50,
-      y: 500,
-    );
-    await tscCommand.barCode(
-      content: "123456789",
-      x: 200,
-      y: 350,
-    );
-    await tscCommand.print(1);
-    final cmd = await tscCommand.getCommand();
-    return cmd;
-  }
-
-  /// cpclImageCmd
-  static Future<Uint8List?> cpclImageCmd(Uint8List image) async {
-    await cpclCommand.cleanCommand();
-    await cpclCommand.size(width: 72 * 8, height: 72 * 8);
-    await cpclCommand.image(image: image, x: 0, y: 0);
-    await cpclCommand
-        .form(); // After printing is complete, locate it at the top of the next page.
-    await cpclCommand.print();
-    final cmd = await cpclCommand.getCommand();
-    return cmd;
-  }
-
-  /// cpclTemplateCmd
-  // static Future<Uint8List?> cpclTemplateCmd() async {
-  //   await cpclCommand.cleanCommand();
-  //   await cpclCommand.size(width: 72 * 8, height: 72 * 8);
-  //   await cpclCommand.barCode(content: "KP0000000000", x: 10, y: 100, codeType: BarCodeType.c_128);
-  //   await cpclCommand.text(content: "KP0000000000", x: 10, y: 300);
-  //   await cpclCommand.text(
-  //       content: "Serkan", x: 10, y: 330, bold: true, xMulti: 2, yMulti: 2);
-  //   await cpclCommand.line(x: 300, y: 100, endX: 360, endY: 500);
-  //   await cpclCommand
-  //       .form(); // After printing is complete, locate it at the top of the next page.
-  //   await cpclCommand.print();
-  //   final cmd = await cpclCommand.getCommand();
-  //   return cmd;
-  // }
-  /// escImageCmd
-  static Future<Uint8List?> escImageCmd(Uint8List image) async {
-    await escCommand.cleanCommand();
-    await escCommand.print();
-    await escCommand.image(image: image);
-    await escCommand.print();
-    final cmd = await escCommand.getCommand();
-    return cmd;
-  }
-
 
   static Future<Uint8List> cpclTemplateCmd() async {
   // Zebra ZQ220 CPCL formatı
   String cpcl = """
-! 0 200 200 80 1
-PAGE-WIDTH 576
-BARCODE 128 1 1 50 50 50 KP0000000000
-TEXT 4 0 50 150 KP0000000000
-TEXT 7 0 50 200 Serkan
-LINE 300 100 360 500 2
-FORM
-PRINT
+! 0 200 200 999 1\r\n
+PW 575\r\n
+TONE 0\r\n
+SPEED 2\r\n
+ON-FEED IGNORE\r\n
+NO-PACE\r\n
+BOX 5 3 573 948 4\r\n
+L 528 3 528 948 2\r\n
+L 39 3 39 948 2\r\n
+L 99 6 99 948 2\r\n
+L 165 3 165 948 2\r\n
+L 166 797 570 797 2\r\n
+L 258 7 258 797 2\r\n
+L 387 6 387 797 2\r\n
+L 389 36 528 36 2\r\n
+L 260 37 388 37 2\r\n
+T270 3 0 560 12 Kabul: GENEL MUDURLURLUK /ANKARA\r\n
+T270 0 0 560 631 30/10/2024 - 09:00:00\r\n
+T270 0 0 543 551 Poset Aprt No  : W00280185060\r\n
+T270 3 0 553 832 PTT A.S\r\n
+T 3 0 395 11 GONDERICI\r\n
+T270 3 0 416 49 UA: 165 TL DK: 1000 TL OS: 1000 TL Ucret : 165 TL / UA\r\n
+T270 3 0 525 49 PTT AS GENEL MUDURLUGU (Musteri No: 902735802)\r\n
+T270 3 0 445 294  5000GR, 15 DS\r\n
+T270 44 0 445 49 ALTINDAG/ANKARA\r\n
+T270 3 0 445 570 TEL: 0599 911 12 21\r\n
+T270 3 0 390 47 Hasim Ahmet Abdulbaki\r\n
+T270 3 0 390 456 Bugra Bahadir Nebiogullari\r\n
+T270 3 0 293 516 TEL : 0312 509 61 80 \r\n
+T270 3 0 366 47 AYDINLIKEVLER MAH. ÇEVRELI CAD. NO:52\r\n
+T270 10 0 310 32   ALTINDAG/ANKARA\r\n      
+T 3 0 290 15 ALICI\r\n
+T270 3 1 255 403 GUZERGAH: ANKARA\r\n
+T270 3 0 165 18 MAHALLE: AYDINLIKEVLER MAHALLESI\r\n
+T270 3 1 147 18 DAGITIM YERI : BASKENT ANKARA KDM\r\n
+T270 3 0 99 125 Ozel Hizmetler:\r\n
+T270 3 0 74 125 DK/OS/UA/KT/1-3\r\n
+T270 0 0 32 15 Kisisel verileriniz KVKK kapsaminda islenmekte olup aydinlatma metni icin: PTT is yerleri veya www.ptt.gov.tr\r\n
+L 39 424 101 424 2\r\n
+BT OFF\r\n
+VB 128 1 30 61 192 388 KP70007335412\r\n
+BT OFF\r\n
+VB 128 1 30 38 57 817 70007335412\r\n
+BT 3 0 0\r\n
+B 128 1 30 110 208 817 KP70007335412\r\n
+L 420 38 420 797 2\r\n
+T270 3 0 503 47 HACI BAYRAM MAH. SEHIT TEGMEN KALMAZ CAD. NO:2 ULUS\r\n
+T270 3 0 337 47 AYDINLIKEVLER MAH. CEVRELI CAD. NO:52\r\n
+T270 3 0 481 47 HACI BAYRAM MAH. SEHIT TEGMEN KALMAZ CAD. NO:2 ULUS\r\n
+T270 3 0 192 160 KP70007335412\r\n
+T270 3 0 60 634 70007335412\r\n
+T270 3 0 309 410 PI\r\n
+PRINT\r\n
 """;
 
   // CPCL string → byte array (latin1 daha güvenli)
@@ -122,40 +66,68 @@ PRINT
   return bytes;
   }
 
-  // static Future<Uint8List> cpclTemplateCmd() async {
-  // String cpcl = """
-  // ! 0 200 200 600 1
-  // PAGE-WIDTH 576
-  // BARCODE 128 1 1 50 50 50 KP0000000000
-  // TEXT 4 0 50 150 KP0000000000
-  // TEXT 7 0 50 200 Serkan
-  // LINE 300 100 360 500 2
-  // FORM
-  // PRINT
-  // """;
-  //   Uint8List bytes = Uint8List.fromList(ascii.encode(cpcl));
-  //   return bytes;
-  // }
 
-
-
-  static Future<Uint8List?> escTemplateCmd() async {
-    await escCommand.cleanCommand();
-    await escCommand.print(feedLines: 5);
-    await escCommand.newline();
-    await escCommand.text(content: "hello world");
-    await escCommand.newline();
-    await escCommand.text(
-        content: "hello flutter",
-        alignment: Alignment.center,
-        style: EscTextStyle.underline,
-        fontSize: EscFontSize.size3);
-    await escCommand.newline();
-    await escCommand.code128(content: "123456");
-    await escCommand.newline();
-    await escCommand.qrCode(content: "this is qrcode");
-    await escCommand.print(feedLines: 5);
-    final cmd = await escCommand.getCommand();
-    return cmd;
+//BAR-SENSE\r\n
+  static Future<Uint8List> cpclImageCmd() async {
+    // Zebra ZQ220 CPCL formatı
+    String cpcl = """
+! 0 200 200 999 1
+PW 575
+TONE 0
+SPEED 2
+ON-FEED IGNORE
+NO-PACE
+BOX 5 3 573 948 4
+L 528 3 528 948 2
+L 39 3 39 948 2
+L 99 6 99 948 2
+L 165 3 165 948 2
+L 166 797 570 797 2
+L 258 7 258 797 2
+L 387 6 387 797 2
+L 389 36 528 36 2
+L 260 37 388 37 2
+T270 0 2 567 12 Kabul: GENEL MUDURLURLUK /ANKARA
+T270 0 0 562 462 30/10/2024 - 09:00:00
+T270 0 0 546 462 Poset Aprt No  : W00280185060
+T270 7 1 575 832 PTT A.S
+T 7 0 411 11 GONDERICI
+T270 7 0 421 47 UA: 165 TL DK: 1000 TL OS: 1000 TL Ucret : 165 TL / UA
+T270 0 2 526 47 PTT AS GENEL MUDURLUGU (Musteri No: 902735802)
+T270 0 2 450 367  5000GR, 15 DS
+T270 7 0 450 47 ALTINDAG/ANKARA   
+T270 0 2 450 612 TEL: 0599 911 12 21
+T270 7 0 390 47 Hasim Ahmet Abdulbaki
+T270 7 0 390 456 Bugra Bahadir Nebiogullari
+T270 7 0 293 516 TEL : 0312 509 61 80 
+T270 7 0 366 47 AYDINLIKEVLER MAH. ÇEVRELI CAD. NO:52
+T270 7 1 310 32   ALTINDAG/ANKARA      
+T 7 0 290 15 ALICI
+T270 0 3 255 403 GUZERGAH: ANKARA
+T270 0 2 165 18 MAHALLE: AYDINLIKEVLER MAHALLESI
+T270 7 1 147 18 DAGITIM YERI : BASKENT ANKARA KDM
+T270 7 0 99 125 Ozel Hizmetler:
+T270 7 0 74 125 DK/OS/UA/KT/1-3
+T270 0 0 32 15 Kisisel verileriniz KVKK kapsaminda islenmekte olup aydinlatma metni icin: PTT is yerleri veya www.ptt.gov.tr
+L 39 424 101 424 2
+BT OFF
+VB 128 1 30 61 192 388 KP70007335412
+BT OFF
+VB 128 1 30 38 57 817 70007335412
+BT 7 0 0
+B 128 1 30 110 208 817 KP70007335412
+L 420 38 420 797 2
+T270 0 2 503 47 HACI BAYRAM MAH. SEHIT TEGMEN KALMAZ CAD. NO:2 ULUS
+T270 7 0 337 47 AYDINLIKEVLER MAH. CEVRELI CAD. NO:52
+T270 0 2 481 47 HACI BAYRAM MAH. SEHIT TEGMEN KALMAZ CAD. NO:2 ULUS
+T270 7 0 192 160 KP70007335412
+T270 7 0 60 634 70007335412
+T270 7 1 309 410 PI
+PRINT
+    """;
+    // CPCL string → byte array (latin1 daha güvenli)
+    Uint8List bytes = Uint8List.fromList(latin1.encode(cpcl));
+    return bytes;
   }
+
 }

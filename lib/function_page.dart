@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'command_tool.dart';
 
-enum CmdType { Tsc, Cpcl, Esc }
+
 
 class FunctionPage extends StatefulWidget {
   final BluetoothDevice device;
@@ -15,7 +15,6 @@ class FunctionPage extends StatefulWidget {
 }
 
 class _FunctionPageState extends State<FunctionPage> {
-  CmdType cmdType = CmdType.Tsc;
 
   @override
   void deactivate() {
@@ -37,45 +36,21 @@ class _FunctionPageState extends State<FunctionPage> {
       ),
       body: Column(
         children: [
-          buildRadioGroupRowWidget(),
+          //buildRadioGroupRowWidget(),
           const SizedBox(
             height: 20,
           ),
-          if (cmdType == CmdType.Tsc)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                OutlinedButton(
-                    onPressed: () async {
-                      final cmd = await CommandTool.tscSelfTestCmd();
-                      BluetoothPrintPlus.write(cmd);
-                    },
-                    child: Text("selfTest")),
-              ],
-            ),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               OutlinedButton(
                   onPressed: () async {
-                    final ByteData bytes =
-                    await rootBundle.load("assets/barcode.png");
-                    final Uint8List image = bytes.buffer.asUint8List();
-                    Uint8List? cmd;
-                    switch (cmdType) {
-                      case CmdType.Tsc:
-                        cmd = await CommandTool.tscImageCmd(image);
-                        break;
-                      case CmdType.Cpcl:
-                        cmd = await CommandTool.cpclImageCmd(image);
-                        break;
-                      case CmdType.Esc:
-                        cmd = await CommandTool.escImageCmd(image);
-                        break;
-                    }
-                    await BluetoothPrintPlus.write(cmd);
+                    await BluetoothPrintPlus.write(
+                        await CommandTool.cpclTemplateCmd());
+                    // print("getCommand $cmd");
                   },
-                  child: Text("image")),
+                  child: Text("Wprinter Barkod")),
             ],
           ),
           Row(
@@ -83,49 +58,15 @@ class _FunctionPageState extends State<FunctionPage> {
             children: [
               OutlinedButton(
                   onPressed: () async {
-                    Uint8List? cmd;
-                    switch (cmdType) {
-                      case CmdType.Tsc:
-                        cmd = await CommandTool.tscTemplateCmd();
-                        break;
-                      case CmdType.Cpcl:
-                        cmd = await CommandTool.cpclTemplateCmd();
-                        break;
-                      case CmdType.Esc:
-                        cmd = await CommandTool.escTemplateCmd();
-                        break;
-                    }
-                    await BluetoothPrintPlus.write(cmd);
+                    await BluetoothPrintPlus.write(
+                        await CommandTool.cpclImageCmd());
                     // print("getCommand $cmd");
                   },
-                  child: Text("text/QR_code/barcode")),
+                  child: Text("Zebra Barkod")),
             ],
           )
         ],
       ),
     );
   }
-
-  Row buildRadioGroupRowWidget() {
-    return Row(children: [
-      const Text("command type"),
-      ...CmdType.values
-          .map((e) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Radio(
-            value: e,
-            groupValue: cmdType,
-            onChanged: (v) {
-              setState(() {
-                cmdType = e;
-              });
-            },
-          ),
-          Text(e.toString().split(".").last)
-        ],
-      ))
-          .toList()
-    ]);
-  }
-}
+ }
